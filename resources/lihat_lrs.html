@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LRS Rumah IT (High Contrast)</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'base',
+            // KONFIGURASI PENEBALAN DAN PEMBESARAN DI SINI
+            themeVariables: {
+                // Font lebih besar dan tegas
+                fontFamily: 'Segoe UI, Verdana, sans-serif',
+                fontSize: '18px',  /* Memperbesar ukuran teks atribut */
+                
+                // Warna High Contrast (Hitam/Putih) untuk kesan Bold
+                primaryColor: '#ffffff',
+                primaryTextColor: '#000000',
+                primaryBorderColor: '#000000', /* Garis tabel hitam pekat */
+                
+                tertiaryColor: '#e0e0e0', /* Header tabel agak gelap */
+                tertiaryTextColor: '#000000',
+                tertiaryBorderColor: '#000000',
+                
+                lineColor: '#000000', /* Garis relasi hitam pekat */
+                edgeLabelBackground: '#ffffff',
+            },
+            flowchart: { curve: 'basis' }
+        });
+    </script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px;
+            color: #222;
+        }
+        h1 { margin-bottom: 5px; color: #1a1a1a; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+        p.subtitle { color: #555; margin-bottom: 30px; font-weight: 600; font-size: 1.1rem; }
+        
+        .card {
+            background-color: white;
+            padding: 40px; /* Padding lebih besar */
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1); /* Bayangan lebih dalam */
+            width: 95%;
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            border: 2px solid #000; /* Border card dipertebal */
+        }
+
+        /* MEMAKSA SVG AGAR LEBIH BESAR */
+        .mermaid {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+        
+        /* Memastikan teks di dalam SVG tajam */
+        .mermaid svg {
+            max-width: none !important; /* Mencegah pengecilan otomatis */
+            min-width: 800px; /* Minimal lebar agar tidak gepeng */
+        }
+
+        .legend {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            background: #fff;
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: 2px solid #000;
+        }
+        .legend-item { display: flex; align-items: center; gap: 10px; }
+        .box-pk { width: 16px; height: 16px; background-color: #000; border-radius: 2px; border: 1px solid #000; } /* PK Hitam */
+        .box-fk { width: 16px; height: 16px; background-color: #fff; border: 3px solid #000; border-radius: 2px; } /* FK Putih border tebal */
+
+        .explanation {
+            max-width: 900px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            border: 2px solid #000; /* Border penjelasan dipertebal */
+            line-height: 1.8;
+            box-shadow: 5px 5px 0px rgba(0,0,0,1); /* Efek bayangan solid (brutalist style) */
+        }
+        
+        strong { color: #000; font-weight: 900; }
+    </style>
+</head>
+<body>
+
+    <h1>Logical Record Structure (LRS)</h1>
+    <p class="subtitle">Struktur Rekaman Logis - Proyek Rumah IT</p>
+
+    <div class="legend">
+        <div class="legend-item"><div class="box-pk"></div> <strong>PK</strong>: Primary Key (Simbol Hitam)</div>
+        <div class="legend-item"><div class="box-fk"></div> <strong>FK</strong>: Foreign Key (Simbol Kotak)</div>
+    </div>
+
+    <div class="card">
+        <div class="mermaid">
+            %%{init: {'theme':'base', 'themeVariables': {'fontSize': '20px', 'fontFamily': 'arial'}}}%%
+            erDiagram
+                %% USERS ADALAH PUSAT DATA
+                USERS {
+                    bigint id PK
+                    string name
+                    string email
+                    string role
+                    json course_progress
+                    int points
+                }
+
+                %% RELASI KE HELP TICKETS
+                USERS ||--o{ HELP_TICKETS : "One-to-Many"
+                HELP_TICKETS {
+                    bigint id PK
+                    bigint user_id FK
+                    string category
+                    string status
+                    text description
+                }
+
+                %% RELASI KE COURSE SUBMISSIONS (ADMIN)
+                USERS ||--o{ COURSE_SUBMISSIONS : "One-to-Many"
+                COURSE_SUBMISSIONS {
+                    bigint id PK
+                    bigint user_id FK
+                    string title
+                    string character
+                    string status
+                }
+
+                %% RELASI KE TOKEN API (SYSTEM)
+                USERS ||--o{ PERSONAL_ACCESS_TOKENS : "Polymorphic"
+                PERSONAL_ACCESS_TOKENS {
+                    bigint id PK
+                    bigint tokenable_id FK
+                    string token
+                    timestamp last_used_at
+                }
+
+                %% TABEL ARSIP (TERPISAH / NON-RELATIONAL)
+                DELETED_USERS {
+                    bigint id PK
+                    string email "No FK"
+                    timestamp deleted_at
+                    json last_data_snapshot
+                }
+
+                %% TABEL OTP (TERPISAH / LOGICAL LINK)
+                PASSWORD_RESET_OTPS {
+                    string email "Index"
+                    string otp
+                    timestamp created_at
+                }
+        </div>
+    </div>
+
+    <div class="explanation">
+        <h3>📝 Catatan untuk Presentasi:</h3>
+        <p>
+            Dalam LRS ini, terlihat bahwa tabel <strong>USERS</strong> adalah tabel induk (Parent Table) yang memiliki kardinalitas <em>One-to-Many</em> ke tabel transaksi lainnya.
+        </p>
+        <ul style="margin-top: 15px;">
+            <li><strong>Garis Penghubung:</strong> Menunjukkan aliran data dimana <code>id</code> dari tabel Users dipinjamkan ke tabel anak sebagai <code>user_id</code> (Foreign Key).</li>
+            <li><strong>Tabel Terpisah (Deleted Users & OTP):</strong> Digambarkan terpisah karena tidak memiliki <em>Foreign Key Constraint</em> yang mengikat, memungkinkan data tetap ada meskipun User dihapus (untuk arsip) atau bersifat sementara (untuk OTP).</li>
+        </ul>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualisasi ERD Rumah IT (Super Besar)</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'base',
+            securityLevel: 'loose',
+            // KONFIGURASI UKURAN RAKSASA
+            er: {
+                useMaxWidth: false, // Membiarkan diagram melebar tanpa batas (scrollable)
+                diagramPadding: 50
+            },
+            themeVariables: {
+                fontSize: '32px', // UKURAN FONT SANGAT BESAR (Ini kunci memperbesar kotak)
+                fontFamily: 'Segoe UI',
+                lineColor: '#000000',
+                textColor: '#000000',
+                mainBkg: '#ffffff',
+            }
+        });
+    </script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            /* Membiarkan container scroll karena diagramnya akan sangat besar */
+            overflow: auto; 
+            width: 95%;
+            height: 80vh; /* Agar area diagram tinggi */
+            display: block; /* Mengubah flex ke block agar scroll berfungsi baik */
+            text-align: center;
+        }
+        
+        /* --- CSS EKSTRIM UNTUK PENEBALAN --- */
+        
+        /* 1. Menebalkan Garis Kotak Tabel */
+        .mermaid g rect {
+            stroke-width: 5px !important; /* Sangat tebal */
+            stroke: #000 !important;
+        }
+
+        /* 2. Menebalkan Garis Relasi */
+        .mermaid g path {
+            stroke-width: 4px !important; /* Sangat tebal */
+            stroke: #000 !important;
+        }
+
+        /* 3. Menebalkan Teks Judul Tabel & Atribut */
+        .mermaid text {
+            font-weight: 900 !important; /* Paling Tebal (Black) */
+            fill: #000 !important;
+            /* Pastikan font tetap besar lewat CSS juga */
+            font-size: 32px !important; 
+        }
+
+        /* 4. Memperbesar & Menebalkan Label Relasi (Tulisan di garis) */
+        .mermaid .label {
+            font-size: 24px !important;
+            font-weight: bold !important;
+            color: #000 !important;
+            background-color: #fff !important; 
+        }
+
+        /* Penyesuaian agar simbol relasi (kaki gagak) terlihat jelas */
+        .mermaid marker {
+            fill: #000 !important;
+            stroke: #000 !important;
+            stroke-width: 2px !important;
+        }
+        
+        /* ------------------------------------------ */
+
+        .keterangan {
+            margin-top: 20px;
+            max-width: 900px;
+            background: #eef;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #4a90e2;
+        }
+        .keterangan h3 { margin-top: 0; }
+        .footer { margin-top: 30px; color: #888; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+    <h1>Entity Relationship Diagram (ERD) - Rumah IT</h1>
+    <p>Tampilan Diperbesar & Dipertebal</p>
+
+    <div class="container">
+        <div class="mermaid">
+            erDiagram
+                %% --- RELASI UTAMA (Foreign Keys) ---
+                USERS ||--o{ HELP_TICKETS : "Mengirim (1:N)"
+                USERS ||--o{ COURSE_SUBMISSIONS : "Mengajukan (1:N)"
+                USERS ||--o{ PERSONAL_ACCESS_TOKENS : "Memiliki (Polymorphic)"
+
+                %% --- RELASI LOGIS (Berdasarkan Email / Audit) ---
+                USERS |o..o{ PASSWORD_RESET_OTPS : "Request OTP (via Email)"
+                USERS |o..o{ PASSWORD_RESET_TOKENS : "Request Link (via Email)"
+                USERS |o..o{ DELETED_USERS : "Diarsipkan ke (Audit)"
+                
+                %% --- DEFINISI TABEL ---
+                USERS {
+                    bigint id PK
+                    string name
+                    string email
+                    string role "user / admin"
+                    string username
+                    string phone
+                    text bio
+                    string avatar
+                    string cover_photo
+                    json course_progress "CORE: Progress Game"
+                    string learning_path "Minat"
+                    int points "Gamifikasi"
+                    int login_streak "Gamifikasi"
+                    string rank_name "Gamifikasi"
+                    timestamp created_at
+                    timestamp updated_at
+                }
+
+                HELP_TICKETS {
+                    bigint id PK
+                    bigint user_id FK
+                    string category
+                    text description
+                    string status "pending/resolved"
+                    text admin_response
+                    timestamp created_at
+                    timestamp updated_at
+                }
+
+                COURSE_SUBMISSIONS {
+                    bigint id PK
+                    bigint user_id FK
+                    string title
+                    text description
+                    string character_choice
+                    string status "ACC/REVISI"
+                    timestamp created_at
+                    timestamp updated_at
+                }
+
+                DELETED_USERS {
+                    bigint id PK
+                    string name
+                    string email
+                    string username
+                    int points
+                    int materials_completed
+                    timestamp account_created_at
+                    timestamp deleted_at_timestamp "Arsip Audit"
+                }
+
+                PASSWORD_RESET_OTPS {
+                    string email "Index"
+                    string otp
+                    timestamp created_at
+                }
+
+                PASSWORD_RESET_TOKENS {
+                    string email PK
+                    string token
+                    timestamp created_at
+                }
+
+                PERSONAL_ACCESS_TOKENS {
+                    bigint id PK
+                    string tokenable_type
+                    bigint tokenable_id FK
+                    string name
+                    string token
+                    text abilities
+                    timestamp last_used_at
+                    timestamp expires_at
+                    timestamp created_at
+                    timestamp updated_at
+                }
+
+                FAILED_JOBS {
+                    bigint id PK
+                    string uuid
+                    text connection
+                    text queue
+                    longText payload
+                    longText exception
+                    timestamp failed_at
+                }
+        </div>
+    </div>
+
+    <div class="keterangan">
+        <h3>💡 Penjelasan Struktur Database:</h3>
+        <ul>
+            <li><strong>USERS (Tabel Utama):</strong> Pusat data pengguna, gamifikasi, dan progress materi (menggunakan kolom JSON untuk efisiensi).</li>
+            <li><strong>HELP_TICKETS & COURSE_SUBMISSIONS:</strong> Tabel fungsional yang berelasi langsung dengan User.</li>
+            <li><strong>DELETED_USERS:</strong> Tabel arsip audit. Tidak memiliki relasi FK ketat agar data tetap ada meskipun User asli dihapus.</li>
+            <li><strong>TABEL UTILITAS LARAVEL:</strong>
+                <ul>
+                    <li><code>password_reset_otps</code> & <code>password_reset_tokens</code>: Menangani keamanan lupa sandi.</li>
+                    <li><code>personal_access_tokens</code>: Menangani otentikasi API (Sanctum).</li>
+                    <li><code>failed_jobs</code>: Mencatat antrian proses yang gagal (Queue).</li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+
+    <div class="footer">
+        Dibuat otomatis untuk Dokumentasi Rumah IT
+    </div>
+
+</body>
+</html>
